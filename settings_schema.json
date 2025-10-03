@@ -1,0 +1,48 @@
+[
+  {
+    "name": "Theme settings",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "Logo"
+      },
+      {
+        "type": "font_picker",
+        "id": "typography_main",
+        "label": "Main font",
+        "default": "playfair_display_n4"
+      },
+      {
+        "type": "color",
+        "id": "color_background",
+        "label": "Background (Ivory)",
+        "default": "#FAF9F6"
+      },
+      {
+        "type": "color",
+        "id": "color_accent",
+        "label": "Accent (Blush)",
+        "default": "#F8C8DC"
+      },
+      {
+        "type": "color",
+        "id": "color_gold",
+        "label": "Highlight (Gold)",
+        "default": "#CBA135"
+      },
+      {
+        "type": "color",
+        "id": "color_button",
+        "label": "Buttons/Links (Teal)",
+        "default": "#4CA7A7"
+      },
+      {
+        "type": "color",
+        "id": "color_text",
+        "label": "Text",
+        "default": "#444444"
+      }
+    ]
+  }
+]

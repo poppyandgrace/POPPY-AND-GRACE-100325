@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ page_title }} – {{ shop.name }}</title>
+  {{ content_for_header }}
+  {%- if settings.typography_main != blank -%}
+    {{ settings.typography_main | font_face }}
+    <style>:root{ --font-main: "{{ settings.typography_main.family }}", Georgia, serif; }</style>
+  {%- else -%}
+    <style>:root{ --font-main: "Playfair Display", Georgia, serif; }</style>
+  {%- endif -%}
+  <style>
+    :root{
+      --ivory: {{ settings.color_background | default: '#FAF9F6' }};
+      --blush: {{ settings.color_accent | default: '#F8C8DC' }};
+      --gold: {{ settings.color_gold | default: '#CBA135' }};
+      --teal: {{ settings.color_button | default: '#4CA7A7' }};
+      --ink: {{ settings.color_text | default: '#444444' }};
+    }
+    body{margin:0;font-family:var(--font-main);background:var(--ivory);color:var(--ink)}
+    a{color:inherit;text-decoration:none}
+  </style>
+  <link rel="stylesheet" href="{{ 'style.css' | asset_url }}">
+</head>
+<body>
+  {{ content_for_layout }}
+  <script src="{{ 'script.js' | asset_url }}" defer></script>
+</body>
+</html>

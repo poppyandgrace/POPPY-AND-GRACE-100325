@@ -1,0 +1,12 @@
+{% comment %} Contact page {% endcomment %}
+<section class="pg-container pg-section">
+  <h1>Contact Us</h1>
+  <p>We’d love to hear from you. Send us a note and we’ll get back shortly.</p>
+  {% form 'contact' %}
+    <p><input type="text" name="contact[name]" placeholder="Your name" required></p>
+    <p><input type="email" name="contact[email]" placeholder="Your email" required></p>
+    <p><textarea name="contact[body]" rows="5" placeholder="How can we help?" required></textarea></p>
+    <button type="submit" class="pg-btn">Send Message</button>
+    {% if form.posted_successfully? %}<p>Thanks! We received your message.</p>{% endif %}
+  {% endform %}
+</section>

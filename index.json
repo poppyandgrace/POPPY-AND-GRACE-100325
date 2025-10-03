@@ -1,0 +1,49 @@
+{
+  "sections": {
+    "main": {
+      "type": "poppy-grace-vici",
+      "settings": {
+        "show_announcement": true,
+        "announcement_text": "Free shipping on orders $100+ \u2022 New arrivals daily",
+        "about_text": "At Poppy & Grace Boutique, we curate elegant, feminine styles with Southern charm."
+      },
+      "blocks": {
+        "slide1": {
+          "type": "hero_slide",
+          "settings": {
+            "image": "shopify://assets/hero1_sample.png",
+            "heading": "Timeless Style",
+            "button_text": "Shop New Arrivals",
+            "button_link": "/collections/all"
+          }
+        },
+        "slide2": {
+          "type": "hero_slide",
+          "settings": {
+            "image": "shopify://assets/hero2_sample.png",
+            "heading": "Southern Charm",
+            "button_text": "Shop Dresses",
+            "button_link": "/collections/dresses"
+          }
+        },
+        "slide3": {
+          "type": "hero_slide",
+          "settings": {
+            "image": "shopify://assets/hero3_sample.png",
+            "heading": "Everyday Elegance",
+            "button_text": "Shop Accessories",
+            "button_link": "/collections/accessories"
+          }
+        }
+      },
+      "block_order": [
+        "slide1",
+        "slide2",
+        "slide3"
+      ]
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

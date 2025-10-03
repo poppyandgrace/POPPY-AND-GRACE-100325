@@ -1,0 +1,72 @@
+{% comment %} Collection template with filters, badges, quick add/view {% endcomment %}
+<section class="pg-container pg-section">
+  <h1>{{ collection.title }}</h1>
+
+  {% if collection.filters.size > 0 %}
+  <aside class="pg-filters">
+    <form>
+      {% for filter in collection.filters %}
+        <div class="pg-filter">
+          <h4>{{ filter.label }}</h4>
+          {% case filter.type %}
+            {% when 'list' %}
+              <ul class="pg-filter-list">
+                {% for v in filter.values %}
+                  <li><a href="{{ v.url_to_add }}" class="{% if v.active %}active{% endif %}">{{ v.label }}</a></li>
+                {% endfor %}
+              </ul>
+            {% when 'price_range' %}
+              <div>
+                <input name="{{ filter.min_value.param_name }}" type="number" placeholder="Min" value="{{ filter.min_value.value | default: '' }}">
+                <input name="{{ filter.max_value.param_name }}" type="number" placeholder="Max" value="{{ filter.max_value.value | default: '' }}">
+                <button type="submit" class="pg-btn small">Apply</button>
+              </div>
+          {% endcase %}
+        </div>
+      {% endfor %}
+      <a href="{{ collection.url | escape }}" class="pg-btn ghost small">Clear filters</a>
+    </form>
+  </aside>
+  {% endif %}
+
+  <div class="pg-products">
+    {% for product in collection.products %}
+      {% assign first_available_variant = product.variants | where: 'available', true | first | default: product.variants.first %}
+      <div class="pg-card">
+        <a href="{{ product.url }}">
+          {% if product.featured_image %}<img src="{{ product.featured_image | img_url: '800x' }}" alt="{{ product.title }}">{% endif %}
+          <div class="pg-info">
+            <div>{{ product.title }}</div>
+            <div class="pg-price">{% if product.compare_at_price > product.price %}<span class="pg-compare">{{ product.compare_at_price | money }}</span> {% endif %}{{ product.price | money }}</div>
+          </div>
+          {% if product.compare_at_price > product.price %}<div class="pg-badge sale">SALE</div>{% endif %}
+          {% if product.tags contains 'new' %}<div class="pg-badge">NEW</div>{% endif %}
+          {% if product.tags contains 'bestseller' %}<div class="pg-badge best">BEST</div>{% endif %}
+        </a>
+        <div class="pg-card-actions">
+          <form method="post" action="/cart/add">
+            <input type="hidden" name="id" value="{{ first_available_variant.id }}">
+            <button type="submit" class="pg-btn small">Quick Add</button>
+            <button type="button" class="pg-btn small ghost pg-qv" 
+              data-title="{{ product.title | escape }}"
+              data-price="{{ product.price | money }}"
+              data-image="{% if product.featured_image %}{{ product.featured_image | img_url: '800x' }}{% endif %}"
+              data-url="{{ product.url }}"
+              data-variant="{{ first_available_variant.id }}">Quick View</button>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <p>No products found in this collection.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<style>
+.pg-filters{margin:10px 0 20px 0;padding:10px;border:1px solid #eee;border-radius:10px;background:#fff}
+.pg-filter{margin-bottom:10px}
+.pg-filter h4{margin:0 0 6px;color:var(--gold)}
+.pg-filter-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.pg-filter-list a{padding:6px 10px;border:1px solid #ddd;border-radius:999px;color:#666}
+.pg-filter-list a.active, .pg-filter-list a:hover{border-color:var(--gold);color:var(--gold)}
+</style>

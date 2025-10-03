@@ -1,0 +1,39 @@
+{% comment %} Product template with gallery and badges {% endcomment %}
+<section class="pg-container pg-section">
+  <div class="pg-product">
+    <div class="pg-gallery">
+      {% for media in product.media %}
+        {% if media.preview_image %}
+          <img src="{{ media.preview_image | img_url: '1200x' }}" alt="{{ product.title }} image {{ forloop.index }}">
+        {% endif %}
+      {% endfor %}
+    </div>
+    <div class="pg-details">
+      <h1>{{ product.title }}</h1>
+      <div class="pg-price">
+        {% if product.compare_at_price_max > product.price %}<span class="pg-compare">{{ product.compare_at_price_max | money }}</span> {% endif %}
+        {{ product.price | money }}
+      </div>
+      <div class="pg-badges">
+        {% if product.tags contains 'new' %}<span class="pg-badge">NEW</span>{% endif %}
+        {% if product.tags contains 'bestseller' %}<span class="pg-badge best">BEST</span>{% endif %}
+        {% if product.compare_at_price_max > product.price %}<span class="pg-badge sale">SALE</span>{% endif %}
+      </div>
+      {% form 'product', product %}
+        {{ form | payment_terms }}
+        {{ form | product_price }}
+        {{ form | variant_selector }}
+        <button type="submit" class="pg-btn">Add to Cart</button>
+      {% endform %}
+      <div class="pg-description">{{ product.description }}</div>
+    </div>
+  </div>
+</section>
+
+<style>
+.pg-product{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:900px){.pg-product{grid-template-columns:1fr}}
+.pg-gallery img{width:100%;border-radius:12px;margin-bottom:10px;border:1px solid #eee}
+.pg-details .pg-price{margin:8px 0 12px;color:#6a5b3b;font-weight:700}
+.pg-details .pg-description{margin-top:16px;color:#555}
+</style>

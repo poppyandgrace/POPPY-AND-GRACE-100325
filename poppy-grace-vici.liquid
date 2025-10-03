@@ -1,0 +1,299 @@
+{% comment %} VICI-style homepage for Poppy & Grace (mega menu + badges + quick view/add) {% endcomment %}
+<section class="pg-announce" {% unless section.settings.show_announcement %}style="display:none"{% endunless %}>
+  <div class="pg-container">{{ section.settings.announcement_text }}</div>
+</section>
+
+<header class="pg-header">
+  <div class="pg-header-inner pg-container">
+    <div class="pg-brand">
+      {% if settings.logo != blank %}
+        <img src="{{ settings.logo | img_url: '200x' }}" alt="{{ shop.name }} logo" height="44">
+      {% else %}
+        <span class="pg-brand-text">{{ shop.name }}</span>
+      {% endif %}
+    </div>
+    <button class="pg-menu-btn" aria-label="Toggle menu">Menu</button>
+    <ul class="pg-nav" role="navigation" aria-label="Primary">
+      <li><a href="{{ routes.root_url }}#hero" data-nav="home">Home</a></li>
+      <li><a href="{{ routes.root_url }}#new" data-nav="new">New Arrivals</a></li>
+      <li class="has-mega">
+        <a href="{{ routes.root_url }}#collections" data-nav="collections">Collections</a>
+        <div class="pg-mega">
+          <div class="pg-mega-inner">
+            {% for col in section.settings.featured_collections limit:8 %}
+              <a class="pg-mega-item" href="{{ col.url }}">
+                {% if col.image %}<img src="{{ col | img_url: '400x' }}" alt="{{ col.title }}">{% endif %}
+                <span>{{ col.title }}</span>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      </li>
+      <li class="has-mega">
+        <a href="{{ routes.root_url }}#accessories" data-nav="accessories">Accessories</a>
+        <div class="pg-mega">
+          <div class="pg-mega-inner small">
+            {% for sub in section.settings.accessory_collections limit:8 %}
+              <a class="pg-mega-item" href="{{ sub.url }}">
+                {% if sub.image %}<img src="{{ sub | img_url: '300x' }}" alt="{{ sub.title }}">{% endif %}
+                <span>{{ sub.title }}</span>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      </li>
+      <li><a href="{{ routes.root_url }}#about" data-nav="about">About</a></li>
+      <li><a href="/pages/contact" data-nav="contact">Contact</a></li>
+    </ul>
+  </div>
+</header>
+
+<section class="pg-hero" id="hero">
+  <div class="pg-slides">
+    {% for block in section.blocks %}
+      {% if block.type == 'hero_slide' %}
+      <div class="pg-slide" {{ block.shopify_attributes }}>
+        {% if block.settings.image %}
+          <img src="{{ block.settings.image | img_url: '2000x' }}" alt="{{ block.settings.heading }}">
+        {% endif %}
+        <div class="pg-hero-cta">
+          {% if block.settings.heading != blank %}<h2>{{ block.settings.heading }}</h2>{% endif %}
+          {% if block.settings.button_text != blank %}
+            <a href="{{ block.settings.button_link }}" class="pg-btn">{{ block.settings.button_text }}</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+<section class="pg-section" id="collections">
+  <div class="pg-container">
+    <h2>Featured Collections</h2>
+    <div class="pg-grid">
+      {% for col in section.settings.featured_collections limit:8 %}
+        <a class="pg-tile" href="{{ col.url }}">
+          {% if col.image %}
+            <img src="{{ col | img_url: '1200x' }}" alt="{{ col.title }}">
+          {% else %}
+            <div class="pg-placeholder">{{ col.title }}</div>
+          {% endif %}
+          <span>{{ col.title }}</span>
+          {% assign handle = col.handle | downcase %}
+          {% if handle contains 'new' %}<div class="pg-badge">NEW</div>{% endif %}
+          {% if handle contains 'sale' %}<div class="pg-badge sale">SALE</div>{% endif %}
+          {% if handle contains 'best' %}<div class="pg-badge best">BEST</div>{% endif %}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="pg-section" id="accessories">
+  <div class="pg-container">
+    <h2>Accessories</h2>
+    <div class="pg-grid">
+      {% for col in section.settings.accessory_collections limit:8 %}
+        <a class="pg-tile" href="{{ col.url }}">
+          {% if col.image %}<img src="{{ col | img_url: '900x' }}" alt="{{ col.title }}">{% endif %}
+          <span>{{ col.title }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="pg-section" id="new">
+  <div class="pg-container">
+    <h2>New Arrivals</h2>
+    {% if section.settings.new_collection != blank and section.settings.new_collection.products_count > 0 %}
+      <div class="pg-products">
+        {% for product in section.settings.new_collection.products limit:8 %}
+          {% assign first_available_variant = product.variants | where: 'available', true | first | default: product.variants.first %}
+          <div class="pg-card">
+            <a href="{{ product.url }}">
+              {% if product.featured_image %}<img src="{{ product.featured_image | img_url: '800x' }}" alt="{{ product.title }}">{% endif %}
+              <div class="pg-info">
+                <div>{{ product.title }}</div>
+                <div class="pg-price">{% if product.compare_at_price > product.price %}<span class="pg-compare">{{ product.compare_at_price | money }}</span> {% endif %}{{ product.price | money }}</div>
+              </div>
+              {% if product.compare_at_price > product.price %}<div class="pg-badge sale">SALE</div>{% endif %}
+              {% if product.tags contains 'new' %}<div class="pg-badge">NEW</div>{% endif %}
+              {% if product.tags contains 'bestseller' %}<div class="pg-badge best">BEST</div>{% endif %}
+            </a>
+            <div class="pg-card-actions">
+              <form method="post" action="/cart/add">
+                <input type="hidden" name="id" value="{{ first_available_variant.id }}">
+                <button type="submit" class="pg-btn small">Quick Add</button>
+                <button type="button" class="pg-btn small ghost pg-qv" 
+                  data-title="{{ product.title | escape }}"
+                  data-price="{{ product.price | money }}"
+                  data-image="{% if product.featured_image %}{{ product.featured_image | img_url: '800x' }}{% endif %}"
+                  data-url="{{ product.url }}"
+                  data-variant="{{ first_available_variant.id }}">Quick View</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>No new arrivals yet—add a collection in the theme editor.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="pg-section" id="about">
+  <div class="pg-container">
+    <h2>About Us</h2>
+    <p>{{ section.settings.about_text }}</p>
+  </div>
+</section>
+
+<footer class="pg-footer" id="footer">
+  <div class="pg-container pg-footer-grid">
+    <div>
+      {% if settings.logo != blank %}<img src="{{ settings.logo | img_url: '200x' }}" alt="{{ shop.name }} logo" style="height:48px">{% endif %}
+      <p>{{ shop.email }}<br>{{ shop.phone }}</p>
+      <p><a href="{{ shop.url }}">{{ shop.domain }}</a></p>
+    </div>
+    <div>
+      <h4>Shop</h4>
+      <p><a href="#new">New Arrivals</a></p>
+      <p><a href="#collections">Collections</a></p>
+      {% if section.settings.featured_collections.size > 0 %}
+        <p><a href="{{ section.settings.featured_collections.first.url }}">{{ section.settings.featured_collections.first.title }}</a></p>
+      {% endif %}
+    </div>
+    <div>
+      <h4>Customer Care</h4>
+      <p><a href="/policies/shipping-policy">Shipping & Returns</a></p>
+      <p><a href="/pages/size-guide">Size Guide</a></p>
+      <p><a href="/pages/contact">Contact</a></p>
+    </div>
+    <div>
+      <h4>Newsletter</h4>
+      {% form 'customer', id: 'newsletter', class: 'pg-newsletter' %}
+        <input type="email" name="contact[email]" placeholder="Enter your email" aria-label="Email">
+        <button type="submit">Subscribe</button>
+      {% endform %}
+    </div>
+  </div>
+  <div class="pg-copy">© {{ 'now' | date: "%Y" }} {{ shop.name }}. All rights reserved.</div>
+</footer>
+
+<div class="pg-qv-modal" id="pg-qv-modal" hidden>
+  <div class="pg-qv-content">
+    <button class="pg-qv-close" aria-label="Close">×</button>
+    <img id="pg-qv-image" alt="Product image">
+    <h3 id="pg-qv-title"></h3>
+    <p id="pg-qv-price"></p>
+    <form method="post" action="/cart/add">
+      <input type="hidden" name="id" id="pg-qv-variant">
+      <button type="submit" class="pg-btn">Add to Cart</button>
+      <a id="pg-qv-link" class="pg-btn ghost" href="#">View Details</a>
+    </form>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Poppy & Grace – VICI Home",
+  "settings": [
+    { "type": "checkbox", "id": "show_announcement", "label": "Show announcement bar", "default": true },
+    { "type": "text", "id": "announcement_text", "label": "Announcement text", "default": "Free shipping on orders $100+ • New arrivals daily" },
+    { "type": "collection_list", "id": "featured_collections", "label": "Featured collections (up to 8)" },
+    { "type": "collection_list", "id": "accessory_collections", "label": "Accessory collections (Socks, Jewelry, Sunglasses, Hats)" },
+    { "type": "collection", "id": "new_collection", "label": "New Arrivals collection" },
+    { "type": "textarea", "id": "about_text", "label": "About text", "default": "At Poppy & Grace Boutique, we curate elegant, feminine styles with Southern charm." }
+  ],
+  "blocks": [
+    {
+      "type": "hero_slide",
+      "name": "Hero slide",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Slide image" },
+        { "type": "text", "id": "heading", "label": "Headline", "default": "Timeless Style" },
+        { "type": "text", "id": "button_text", "label": "Button text", "default": "Shop Now" },
+        { "type": "url", "id": "button_link", "label": "Button link" }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [{ "name": "Poppy & Grace – VICI Home", "category": "Custom" }]
+}
+{% endschema %}
+
+<style>
+.pg-container{max-width:1200px;margin:0 auto;padding:0 16px}
+.pg-announce{background:var(--blush);color:#5a4a4a;text-align:center;font-weight:700;padding:8px 12px}
+.pg-header{border-bottom:2px solid var(--gold);background:var(--ivory);position:sticky;top:0;z-index:1000}
+.pg-header-inner{display:flex;align-items:center;justify-content:space-between;padding:10px 16px}
+.pg-brand-text{font-weight:700;font-size:1.1rem;color:var(--teal)}
+.pg-nav{display:flex;gap:18px;align-items:center;margin:0;padding:0;list-style:none}
+.pg-nav>li{position:relative}
+.pg-nav>li>a{padding:10px 6px;font-weight:700;color:var(--teal);border-bottom:2px solid transparent}
+.pg-nav>li>a.active{border-color:var(--gold);color:var(--gold)}
+.pg-nav>li:hover>a{color:var(--gold)}
+.pg-dropdown{display:none}
+.has-mega:hover .pg-mega{display:block}
+.pg-mega{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border-top:1px solid #eee;box-shadow:0 10px 24px rgba(0,0,0,.06)}
+.pg-mega-inner{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:16px}
+.pg-mega-inner.small{grid-template-columns:repeat(4,1fr)}
+.pg-mega-item{display:block;text-align:center;border:1px solid #eee;border-radius:10px;padding:10px;background:#fff}
+.pg-mega-item img{width:100%;height:auto;border-radius:8px}
+.pg-mega-item span{display:block;margin-top:8px;color:#666;font-weight:700}
+.pg-menu-btn{display:none;border:1px solid var(--gold);border-radius:8px;padding:8px 12px;color:var(--teal);background:#fff}
+@media(max-width: 900px){
+  .pg-nav{display:none;flex-direction:column;align-items:flex-start;background:#fff;border-top:1px solid #eee;padding:10px 16px}
+  .pg-nav.open{display:flex}
+  .pg-menu-btn{display:inline-block}
+  .pg-mega{position:static;box-shadow:none}
+  .pg-mega-inner{grid-template-columns:repeat(2,1fr)}
+}
+.pg-hero{position:relative;overflow:hidden;border-bottom:2px solid var(--gold)}
+.pg-slides{display:flex;transition:transform .5s ease}
+.pg-slide{min-width:100%;position:relative}
+.pg-slide img{width:100%;display:block}
+.pg-hero-cta{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;background:rgba(255,255,255,.7);padding:18px 24px;border-radius:16px;border:2px solid var(--gold)}
+.pg-btn{display:inline-block;padding:10px 18px;border-radius:30px;background:var(--teal);color:#fff;font-weight:700;margin-top:8px;box-shadow:0 3px 8px rgba(0,0,0,.1)}
+.pg-btn:hover{background:var(--gold)}
+.pg-btn.small{padding:8px 12px;font-size:.9rem}
+.pg-btn.ghost{background:#fff;color:var(--teal);border:2px solid var(--teal)}
+.pg-btn.ghost:hover{color:#fff;background:var(--teal)}
+.pg-section{padding:40px 0}
+.pg-section h2{color:var(--gold);border-bottom:2px solid var(--blush);display:inline-block;padding-bottom:8px;margin-bottom:24px}
+.pg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+@media(max-width:1000px){.pg-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.pg-grid{grid-template-columns:repeat(2,1fr)}}
+.pg-tile{border:2px solid var(--gold);border-radius:14px;overflow:hidden;position:relative;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.pg-tile img{width:100%;display:block;transition:transform .4s ease}
+.pg-tile:hover img{transform:scale(1.06)}
+.pg-tile span{position:absolute;left:0;right:0;bottom:0;background:rgba(248,200,220,.95);padding:10px 12px;font-weight:700;text-align:center}
+.pg-badge{position:absolute;top:10px;left:10px;background:var(--teal);color:#fff;font-weight:700;padding:6px 10px;border-radius:999px;font-size:.8rem}
+.pg-badge.sale{background:#c04b4b}
+.pg-badge.best{background:#6a5b3b}
+.pg-products{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+@media(max-width:1000px){.pg-products{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.pg-products{grid-template-columns:repeat(2,1fr)}}
+.pg-card{border:1px solid #e9e4d8;border-radius:12px;overflow:hidden;background:#fff;position:relative}
+.pg-card img{width:100%;display:block}
+.pg-info{padding:12px}
+.pg-price{color:#6a5b3b;font-weight:700}
+.pg-compare{text-decoration:line-through;color:#999;margin-right:6px}
+.pg-card-actions{padding:12px;display:flex;gap:8px;align-items:center}
+.pg-footer{border-top:2px solid var(--gold);background:var(--ivory);padding:40px 0;margin-top:20px}
+.pg-footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:18px}
+@media(max-width:900px){.pg-footer-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.pg-footer-grid{grid-template-columns:1fr}}
+.pg-footer h4{margin:0 0 12px;color:var(--gold)}
+.pg-newsletter input{padding:10px;border:1px solid var(--gold);border-radius:8px;width:70%;max-width:280px}
+.pg-newsletter button{padding:10px 14px;border:none;border-radius:8px;background:var(--teal);color:#fff;font-weight:700;margin-left:8px}
+.pg-newsletter button:hover{background:var(--gold)}
+.pg-copy{margin-top:16px;color:#666;font-size:.9rem;text-align:center}
+.pg-qv-modal[hidden]{display:none}
+.pg-qv-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:9999}
+.pg-qv-content{background:#fff;max-width:720px;width:92%;border-radius:16px;padding:16px;position:relative;border:2px solid var(--gold)}
+.pg-qv-close{position:absolute;top:8px;right:12px;border:none;background:transparent;font-size:1.5rem;cursor:pointer}
+.pg-qv-content img{max-width:100%;border-radius:12px;margin-bottom:12px}
+</style>
